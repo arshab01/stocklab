@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stock Lab • Distributed databases</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5ee;color:#182e29;font:17px/1.55 system-ui}header,main,footer{max-width:1100px;margin:auto;padding:20px}header,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{font-size:20px;font-weight:800}small,label,b.tag{font: bold 13px/1.6 monospace;letter-spacing:.05em}progress{accent-color:#12715a;width:135px}main{display:grid;grid-template-columns:215px minmax(0,1fr);gap:28px}nav{display:flex;flex-direction:column;gap:6px}button,a{color:#075c48}button,select{cursor:pointer;background:white;padding:12px 16px;font:inherit;font-weight:600;border:1px solid #ccd6cd;border-radius:10px}nav button{text-align:left;background:none;border-color:transparent;font-size:15px}nav button[aria-current],.primary,button:hover{background:#125944;color:white}button:focus-visible,a:focus-visible,textarea:focus-visible,select:focus-visible{outline:4px solid #e6892a}section{display:none}section.active{display:block}article,.hero{background:white;border:1px solid #dbe1d8;padding:clamp(18px,4vw,36px);border-radius:20px;margin-bottom:16px}.hero{background:#113e36;color:white;position:relative;overflow:hidden}.hero small{color:#c2ef80}h1,h2,h3{line-height:1.12;margin:12px 0 18px;letter-spacing:-.035em}h1{font-size:clamp(34px,5vw,56px)}h2{font-size:29px}.art{float:right;width:31%;margin:15px 0 12px 8px}li{margin-bottom:8px}pre,.nodes{background:#132f2a;color:#d8f6b2;padding:17px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}textarea{display:block;width:100%;min-height:100px;margin:6px 0 18px;padding:12px;font:16px/1.5 system-ui;border:1px solid #839c92;border-radius:8px}label{display:block;margin:10px 0}select{max-width:100%}.quiz button{display:block;text-align:left;width:100%;margin:7px 0;font-size:16px}.quiz [aria-pressed=true]{box-shadow:inset 0 0 0 3px #77ad56}output{display:block}output:not(:empty),.note{background:#edf5df;padding:15px;border-radius:10px;margin:14px 0}summary{cursor:pointer;font-weight:bold}table{width:100%;text-align:left;border-collapse:collapse}td,th{padding:8px 3px;border-bottom:1px solid #ddd}footer{font-size:14px}#next{margin-left:auto}button:disabled{opacity:.55;cursor:default}
+@media(max-width:760px){main{display:block;padding:12px}nav{flex-direction:row;overflow:auto;margin-bottom:16px}nav button{white-space:nowrap}.art{width:26%}body{font-size:16px}}
+</style>
+<header><span>▰ Stock Lab</span><small id="count"></small><progress max="7" value="0" aria-label="Completed activities"></progress></header>
+<main><nav aria-label="Lesson"></nav><div>
+<section data-title="Start here">
+<div class="hero">
+<svg class="art" viewBox="0 0 200 190" role="img" aria-label="Three inventory database layers"><g stroke="#143c33" stroke-width="4">
+<path fill="#72b9a5" d="M12 120l88-42 88 42v24l-88 42-88-42z"/>
+<path fill="#ffaf68" d="M12 83l88-42 88 42v24l-88 42-88-42z"/>
+<path fill="#bde977" d="M12 46l88-42 88 42v24l-88 42-88-42z"/>
+<path fill="none" d="M12 46l88 42 88-42M100 88v24m-88-29 88 42 88-42m-88 42v24m-88-29 88 42 88-42m-88 42v24"/></g></svg>
+<small>ADVANCED DATABASES / TOPIC 04</small>
+<h1>Which shelf<br>needs a refill?</h1>
+<p>Build a NoSQL inventory and see what happens when two stores disagree about stock.</p>
+<small>ENGLISH · SELF-PACED · 90 MIN</small></div>
+<article><h2>Your shift begins</h2>For university computing students familiar with basic queries. Work through one session or pause between activities. Each check gives feedback and allows retries. Use the menu to revisit any step.
+<ol><li>Choose a database model from a store’s access patterns.</li><li>Insert three documents, filter low stock and verify a restock.</li><li>Route records to shards and predict a stale read.</li><li>Compare transaction costs and defend a partition policy in a design memo.</li></ol>
+<div class="quiz"></div>
+<p>Keep your prediction in mind as you choose a model.</p></article></section>
+<section data-title="Choose a model"><article>
+<h2>What does the store ask most?</h2>
+<p>A cashier looks up one product by ID. A manager searches across products for low stock and reads their tags. These requests favour different layouts.</p>
+<ul><li><b>Key–value</b> retrieves a value by key. Searching inside values can require a separate index or scan.</li>
+<li><b>Document</b> groups related fields, including arrays, and supports field predicates. Flexible shapes still need validation.</li>
+<li><b>Wide-column</b> groups rows by partition key. A store partition ordered by time suits a stock event history. New access patterns may need another table.</li></ul>
+<label for="model">Try a workload</label><select id="model"><option>Barcode lookup</option><option>Tags and stock filters</option><option>Store event history</option></select><output id="advice"></output>
+<p>Embed small product tags read together. Reference a shared supplier by ID so changing its address does not leave outdated copies. A stock index can speed selective searches but adds write cost. Adding an optional field is easy, while changing its type may require migrating old records.</p>
+<div class="quiz"></div>Next, turn the product shape into working records.</article></section>
+<section data-title="Inventory lab"><article><h2>Find the low-stock items</h2>
+<p>Start with an empty collection. Run each command with the controls below. This local simulator models the displayed operations. The database enforces unique IDs. The application should validate whole, nonnegative stock counts.</p>
+<pre id="insert"></pre><button id="seed">1 · Insert products</button>
+<label for="limit">Low stock means fewer than</label><select id="limit"><option>5</option><option>3</option><option>13</option></select>
+<pre id="find"></pre><button id="query">2 · Find low stock</button>
+<pre id="update"></pre><button id="add">3 · Restock Tea once</button>
+<button id="reset">Reset lab</button>
+<output id="result" aria-live="polite"></output>
+<table><caption>Current collection</caption><thead><tr><th>ID</th><th>Name</th><th>Stock</th><th>Tags</th></tr></thead><tbody></tbody></table>
+<p>Run Find again after restocking. Compare thresholds 3 and 5. Restore 5 for your report.</p>
+<div class="quiz"></div>
+<details><summary>Run the same exercise in MongoDB</summary>Open <a href="https://play.db-ai.dev/" target="_blank" rel="noopener">DB AI MongoDB Playground</a> with an empty database. Run the commands below in order, inspecting each result. Use a fresh collection on repeat to avoid duplicate IDs.<pre id="mongo"></pre></details>
+<p>A single-document increment is atomic. Next, see how long other copies might take to catch up.</p></article></section>
+<section data-title="Shards & replicas"><article><h2>Can both stores see the refill?</h2>
+<p>Sharding splits records. Replication copies each shard. In this toy layout, route odd numeric ID suffixes to A and even ones to B. A lookup by ID targets one shard. A low-stock search must ask both.</p>
+<label for="key">Route a product</label><select id="key"><option>p1</option><option>p2</option><option>p3</option></select><output id="route"></output>
+<p>Each shard has three nodes. Two acknowledgements form a majority write quorum. Below, A1 and A2 have committed the Tea refill. A3 is isolated. Predict its local value.</p>
+<div class="nodes" id="diagram" aria-live="polite"></div>
+<div class="row"><button id="stale">Read locally at A3</button><button id="strong">Require latest at A3</button><button id="heal">Reconnect & catch up</button></div><output id="read" aria-live="polite"></output>
+<p>During a network partition, CAP rules out guaranteeing both a linearizable view and a response to every request at healthy nodes. A local catalogue can show stale data. Checkout can reject a request when it cannot confirm the latest stock. With eventual consistency, replicas converge after communication resumes if writes stop and updates propagate.</p>
+<div class="quiz"></div>Next, consider an operation that spans shards.</article></section>
+<section data-title="Transactions"><article><h2>Can a transfer finish halfway?</h2>
+<p>Move one unit of Tea from the warehouse to the shop. Both changes must commit together. In <a href="https://dbfiddle.uk/" target="_blank" rel="noopener">DB Fiddle</a>, select PostgreSQL and run the first block as schema and the second as query. Start fresh each time.</p>
+<pre id="schema">CREATE TABLE bins (
+  site text PRIMARY KEY,
+  qty integer NOT NULL CHECK (qty >= 0)
+);
+INSERT INTO bins VALUES ('warehouse',13), ('shop',2);</pre>
+<pre id="sql"></pre>
+<button id="commit">Commit transfer</button> <button id="rollback">Roll back</button><output id="transfer" aria-live="polite"></output>
+<p>These controls preview the fixed example offline. Compare the SQL transaction with MongoDB’s single-product increment. A transfer touches two rows. Across independent participants, two-phase commit (2PC) first asks each to prepare, then announces commit if all agree, otherwise abort. Extra messages add latency. Prepared participants may block if the coordinator fails.</p>
+<p>NewSQL systems aim to keep relational SQL and ACID transactions while scaling across nodes. Coordination still costs time.</p>
+<div class="quiz"></div>Use these costs when defending your own design.</article></section>
+<section data-title="Design memo"><article><h2>Give the store a decision</h2>
+<p>Checkout must avoid overselling. The catalogue should keep working through a network split. Complete the stock exercise at threshold 5 and test both isolated reads. Your report includes the commands and observed results.</p>
+<output id="evidence"></output>
+<div class="quiz"></div>
+<label for="why">1 · Which workload determines your model? Compare one alternative.</label><textarea id="why"></textarea>
+<label for="map">2 · Map all three IDs to shards. Explain one routing cost and the quorum.</label><textarea id="map"></textarea>
+<label for="policy">3 · Cite both Tea values. Explain lag, a failure mode, your CAP choice for each service and one mitigation.</label><textarea id="policy"></textarea>
+<label for="cost">4 · Compare the atomic increment with a distributed transfer. When would you use NewSQL?</label><textarea id="cost"></textarea>
+<details><summary>Review rubric and worked example</summary>
+<p>Award one point each for reproducible before/after evidence, model comparison, correct routing and quorum, justified partition policies, and transaction cost analysis. Aim for 4/5. Exchange drafts with a peer or score your own. Cite one observation, ask a respectful question and suggest one specific revision.</p>
+<p><b>Example</b> — Filtering stock while reading tags favours indexed documents over opaque key–value blobs. A holds p1 and p3, B holds p2. A range filter visits both. Two of three A nodes confirm Tea at 13 while A3 still reports 3. Show a freshness warning for browsing. At checkout require an authoritative conditional decrement or pause sales. A stale high count after a sale could cause overselling. A single increment needs no cross-shard vote. For frequent multi-site transfers I’d consider distributed SQL for atomicity despite extra coordination rounds.</p></details>
+<label for="review">Score out of 5 and one revision after review</label><textarea id="review"></textarea>
+<p>Revise your memo, then export it in the final step.</p></article></section>
+<section data-title="Reflect & export"><article><h2>Would you trust this count?</h2>
+<p>Access patterns guide the model, shard keys determine routing, and a replica’s freshness affects what a store can promise. Next, study query optimization by comparing scans with indexed lookups.</p>
+<div class="quiz"></div>
+<label for="reflect">What can you now demonstrate? What would you test next?</label><textarea id="reflect"></textarea>
+<label for="feedback">Optional pilot feedback — minutes spent, confusing step, remaining question and suggested change</label><textarea id="feedback"></textarea>
+<output id="status" aria-live="polite"></output>
+<button class="primary" id="download">Download lesson report ↓</button>
+<p>Drafts can be downloaded at any time. Share your report with your instructor yourself. Feedback is included. Nothing is submitted automatically.</p>
+<a href="https://www.cs.cmu.edu/~15721-f24/">Further reading · CMU Advanced Database Systems</a></article></section>
+<div class="row"><button id="back">← Back</button><button class="primary" id="next">Continue →</button></div></div></main>
+<footer><span id="save">Progress saved in this browser</span><button id="clear">Clear progress</button></footer>
+<script src="lesson.js"></script></html>
