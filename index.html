@@ -74,6 +74,17 @@ td, th {
     }
 }
 
+
+.member {
+    background: #edf5df;
+    border: 1px solid #dbe1d8;
+    border-radius: 12px;
+    padding: 16px;
+    font-weight: 600;
+    color: #113e36;
+    overflow-wrap: anywhere;
+}
+
 </style>
 <header><span>▰ Stock Lab</span><small id="count"></small><progress max="7" value="0" aria-label="Completed activities"></progress></header>
 <main><nav aria-label="Lesson"></nav><div>
@@ -88,6 +99,18 @@ td, th {
 <h1>Which shelf<br>needs a refill?</h1>
 <p>Build a NoSQL inventory and see what happens when two stores disagree about stock.</p>
 <small>ENGLISH · SELF-PACED · 90 MIN</small></div>
+
+<article id="project-team">
+    <small style="color:#125944;">PROJECT TEAM</small>
+    <h2>Developed by</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px;">
+        <div class="member">Bilal Arshad</div>
+        <div class="member">Faraz Ahsan</div>
+        <div class="member">Muhammad Noman Saif Bhatti</div>
+        <div class="member">Azeem Nadeem</div>
+    </div>
+</article>
+
 <article><h2>Your shift begins</h2>For university computing students familiar with basic queries. Work through one session or pause between activities. Each check gives feedback and allows retries. Use the menu to revisit any step.
 <ol><li>Choose a database model from a store’s access patterns.</li><li>Insert three documents, filter low stock and verify a restock.</li><li>Route records to shards and predict a stale read.</li><li>Compare transaction costs and defend a partition policy in a design memo.</li></ol>
 <div class="quiz"></div>
